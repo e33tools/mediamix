@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E33 — Media Mix Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0C0C0E; font-family: 'Cormorant Garamond', Georgia, serif; color: #E8E4DD; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0C0C0E; }
+  ::-webkit-scrollbar-thumb { background: #C9A84C33; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #C9A84C66; }
+
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: #1E1E24; border-radius: 2px; outline: none; cursor: pointer; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #C9A84C; cursor: pointer; border: 2px solid #0C0C0E; box-shadow: 0 0 10px #C9A84C44; }
+  input[type="range"]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #C9A84C; cursor: pointer; border: 2px solid #0C0C0E; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { animation: fadeUp 0.6s ease-out forwards; }
+  .s1 { animation-delay: 0.1s; opacity: 0; }
+  .s2 { animation-delay: 0.2s; opacity: 0; }
+  .s3 { animation-delay: 0.3s; opacity: 0; }
+  .s4 { animation-delay: 0.4s; opacity: 0; }
+  .s5 { animation-delay: 0.5s; opacity: 0; }
+
+  .wrap { max-width: 960px; margin: 0 auto; padding: 48px 32px 64px; }
+  .gold-line { height: 1px; background: linear-gradient(90deg, transparent, #C9A84C44, transparent); }
+  .card { background: #131316; border: 1px solid #1E1E24; border-radius: 12px; padding: 28px; transition: all 0.3s ease; }
+  .card:hover { border-color: #C9A84C33; }
+  .lbl { font-family: 'DM Sans', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: #C9A84C; }
+  .mv { font-family: 'Cormorant Garamond', serif; font-size: 32px; font-weight: 300; color: #E8E4DD; letter-spacing: -0.02em; }
+  .bt { font-family: 'DM Sans', sans-serif; font-size: 13px; color: #8A8680; line-height: 1.65; }
+  .dm { font-family: 'DM Sans', sans-serif; }
+
+  .cat-btn { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; padding: 8px 16px; border-radius: 20px; border: 1px solid #1E1E24; background: transparent; color: #8A8680; cursor: pointer; transition: all 0.25s ease; white-space: nowrap; }
+  .cat-btn:hover { border-color: #C9A84C66; color: #E8E4DD; }
+  .cat-btn.active { border-color: #C9A84C; color: #C9A84C; background: #C9A84C11; }
+
+  .phase-btn { background: #131316; border: 1px solid #1E1E24; border-radius: 10px; padding: 16px 20px; cursor: pointer; transition: all 0.3s ease; text-align: left; flex: 1; }
+  .phase-btn:hover { border-color: #C9A84C44; background: #18181C; }
+  .phase-btn.active { border-color: #C9A84C; background: linear-gradient(135deg, #18181C, #1A1812); box-shadow: 0 0 30px #C9A84C11; }
+
+  .tog-btn { font-family: 'DM Sans', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; padding: 8px 20px; border-radius: 8px; border: 1px solid #C9A84C; background: transparent; color: #C9A84C; cursor: pointer; transition: all 0.3s ease; }
+  .tog-btn:hover { background: #C9A84C; color: #0C0C0E; }
+  .tog-btn.on { background: #C9A84C; color: #0C0C0E; }
+
+  .competitor-tag { font-family: 'DM Sans', sans-serif; font-size: 11px; padding: 5px 12px; border-radius: 4px; background: #1E1E24; color: #8A8680; border: 1px solid #2A2A30; display: inline-block; }
+  .reset-btn { font-family: 'DM Sans', sans-serif; font-size: 11px; color: #C9A84C88; cursor: pointer; border: none; background: none; text-decoration: underline; text-underline-offset: 3px; }
+  .reset-btn:hover { color: #C9A84C; }
+
+  .row { display: flex; gap: 12px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .mb-14 { margin-bottom: 14px; }
+  .mb-36 { margin-bottom: 36px; }
+  .mb-40 { margin-bottom: 40px; }
+
+  .slider-track { position: relative; }
+  .slider-fill { position: absolute; top: 0; left: 0; height: 4px; border-radius: 2px; pointer-events: none; transition: width 0.2s ease; }
+  .slider-track input[type="range"] { position: relative; z-index: 1; }
+
+  .bench-row { display: flex; justify-content: space-between; padding: 6px 0; }
+  .bench-row:not(:last-child) { border-bottom: 1px solid #1E1E24; }
+
+  #projections { display: none; }
+  #projections.show { display: block; }
+
+  @media (max-width: 700px) {
+    .wrap { padding: 24px 16px 48px; }
+    .grid4 { grid-template-columns: repeat(2, 1fr); }
+    .grid3 { grid-template-columns: 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+    .row { flex-direction: column; }
+    .mv { font-size: 26px; }
+    h1 { font-size: 32px !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- Header -->
+  <div class="fade-up s1" style="margin-bottom:48px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+      <div>
+        <div class="lbl" style="margin-bottom:8px;font-size:11px;letter-spacing:4px">E33 — ELEVATE 33</div>
+        <h1 style="font-size:42px;font-weight:300;letter-spacing:-1px;line-height:1.1">Media Mix<br><span style="color:#C9A84C">Simulator</span></h1>
+      </div>
+      <div style="text-align:right">
+        <div class="bt" style="font-size:12px">Amazon Sponsored Ads</div>
+        <div class="bt" style="font-size:12px">Strategy Planning Tool</div>
+      </div>
+    </div>
+    <div class="gold-line"></div>
+  </div>
+
+  <!-- Category -->
+  <div class="fade-up s2 mb-36">
+    <div class="lbl mb-14">Product Category</div>
+    <div id="cat-btns" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+  </div>
+
+  <!-- Budget -->
+  <div class="fade-up s2 mb-40">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px">
+        <div class="lbl">Monthly Ad Budget</div>
+        <div class="mv" id="budget-display">$15,000</div>
+      </div>
+      <input type="range" id="budget-slider" min="2000" max="100000" step="1000" value="15000">
+      <div style="display:flex;justify-content:space-between;margin-top:8px">
+        <span class="bt" style="font-size:11px">$2K</span>
+        <span class="bt" style="font-size:11px">$100K</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase -->
+  <div class="fade-up s3 mb-36">
+    <div class="lbl mb-14">Strategy Phase</div>
+    <div class="row" id="phase-btns"></div>
+  </div>
+
+  <!-- Allocation -->
+  <div class="fade-up s3 mb-36">
+    <div style="display:flex;justify-content:space-between;align-items:center" class="mb-14">
+      <div class="lbl">Budget Allocation</div>
+      <button class="reset-btn" id="reset-btn" style="display:none" onclick="resetMix()">Reset to recommended</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div id="alloc-bar" style="display:flex;height:48px;overflow:hidden;border-radius:12px 12px 0 0"></div>
+      <div style="padding:28px" id="sliders-area"></div>
+    </div>
+  </div>
+
+  <!-- Projections -->
+  <div class="fade-up s4 mb-36">
+    <div style="display:flex;justify-content:space-between;align-items:center" class="mb-14">
+      <div class="lbl">Projected Monthly Outcomes</div>
+      <button class="tog-btn" id="proj-toggle" onclick="toggleProjections()">Show Projections</button>
+    </div>
+    <div id="projections">
+      <div class="grid4" id="proj-top"></div>
+      <div class="grid3" id="proj-channels" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <!-- Phase Roadmap -->
+  <div class="fade-up s4 mb-36">
+    <div class="lbl mb-14">Phase-by-Phase Roadmap</div>
+    <div class="card">
+      <div class="row" style="gap:24px" id="roadmap"></div>
+    </div>
+  </div>
+
+  <!-- Category Intelligence -->
+  <div class="fade-up s5 mb-36">
+    <div class="lbl mb-14" id="cat-intel-label">Category Intelligence</div>
+    <div class="grid2">
+      <div class="card" id="benchmarks"></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="flex:0" id="competitors"></div>
+        <div class="card" style="flex:1;border-left:3px solid #C9A84C" id="insight"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="gold-line" style="margin-bottom:24px"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <div class="lbl" style="font-size:9px;margin-bottom:4px">E33 — ELEVATE 33</div>
+      <div class="bt" style="font-size:11px">New York · Seattle</div>
+    </div>
+    <div class="bt" style="font-size:10px;text-align:right">
+      Projections based on category benchmarks.<br>Actual results vary by brand, listing quality, and competition.
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS = {
+  apparel: { label:"Apparel & Fashion", avgCPC:0.85, avgCVR:9.5, avgAOV:28, roas:{sp:5.2,sb:3.8,sd:2.9}, rec:{phase1:{sp:70,sb:20,sd:10},phase2:{sp:55,sb:25,sd:20},phase3:{sp:45,sb:30,sd:25}}, competitors:["Carhartt","Wrangler","Hanes","Fruit of the Loom","Gildan"], insight:"Apparel is impulse-driven with low AOV. Prioritize mobile placements and lifestyle video creative (SBV) for 2–3× CTR lift over static." },
+  supplements: { label:"Supplements & Wellness", avgCPC:1.45, avgCVR:12.0, avgAOV:34, roas:{sp:4.8,sb:3.2,sd:3.5}, rec:{phase1:{sp:65,sb:20,sd:15},phase2:{sp:50,sb:25,sd:25},phase3:{sp:40,sb:28,sd:32}}, competitors:["Nature's Bounty","Garden of Life","NOW Foods","Optimum Nutrition","Vital Proteins"], insight:"Subscribe & Save is the growth lever. Use SD purchase remarketing aggressively to drive repeat orders and maximize customer LTV." },
+  electronics: { label:"Consumer Electronics", avgCPC:1.20, avgCVR:7.0, avgAOV:65, roas:{sp:6.1,sb:4.5,sd:3.2}, rec:{phase1:{sp:75,sb:15,sd:10},phase2:{sp:60,sb:22,sd:18},phase3:{sp:48,sb:28,sd:24}}, competitors:["Anker","JBL","Belkin","Aukey","Mpow"], insight:"Higher AOV means longer consideration cycles. Invest in SB Video for product demos and SD retargeting to recapture high-intent browsers." },
+  home: { label:"Home & Kitchen", avgCPC:1.05, avgCVR:10.0, avgAOV:38, roas:{sp:5.5,sb:4.0,sd:3.0}, rec:{phase1:{sp:70,sb:18,sd:12},phase2:{sp:55,sb:25,sd:20},phase3:{sp:42,sb:30,sd:28}}, competitors:["OXO","KitchenAid","Rubbermaid","Instant Pot","Lodge"], insight:"Seasonal spikes drive outsized returns. Pre-load campaigns 6 weeks before peak seasons and use SD contextual targeting for in-market audiences." },
+  beauty: { label:"Beauty & Personal Care", avgCPC:1.10, avgCVR:11.0, avgAOV:22, roas:{sp:4.5,sb:3.6,sd:3.8}, rec:{phase1:{sp:60,sb:22,sd:18},phase2:{sp:48,sb:27,sd:25},phase3:{sp:38,sb:30,sd:32}}, competitors:["CeraVe","The Ordinary","Neutrogena","e.l.f.","NYX"], insight:"Beauty thrives on social proof and visual storytelling. A+ Premium content and Brand Store investment outperform pure ad spend for conversion lift." },
+  outdoor: { label:"Outdoor & Sports", avgCPC:0.95, avgCVR:8.5, avgAOV:45, roas:{sp:5.8,sb:4.2,sd:2.8}, rec:{phase1:{sp:72,sb:18,sd:10},phase2:{sp:58,sb:24,sd:18},phase3:{sp:45,sb:30,sd:25}}, competitors:["Coleman","YETI","Stanley","Under Armour","Columbia"], insight:"Cross-sell bundles (gear + accessories) are the LTV play. Use SD purchase remarketing to build baskets and conquest competitor detail pages." }
+};
+
+const PHASES = [
+  { key:"phase1", label:"Days 1–30", subtitle:"Foundation & Discovery", icon:"◎" },
+  { key:"phase2", label:"Days 31–60", subtitle:"Optimization & Scale", icon:"◈" },
+  { key:"phase3", label:"Days 61–90+", subtitle:"Full-Funnel Growth", icon:"◆" }
+];
+
+const CHANNELS = [
+  { key:"sp", label:"Sponsored Products", color:"#C9A84C", grad:"linear-gradient(135deg,#C9A84C,#B8963E)", desc:"Search-intent, bottom-funnel conversion" },
+  { key:"sb", label:"Sponsored Brands", color:"#8B7332", grad:"linear-gradient(135deg,#8B7332,#6B5822)", desc:"Brand awareness, video, Store traffic" },
+  { key:"sd", label:"Sponsored Display", color:"#4A4030", grad:"linear-gradient(135deg,#2A2520,#1E1B16)", desc:"Retargeting, audiences, off-Amazon reach" }
+];
+
+let state = { category:"apparel", budget:15000, phase:0, customMix:null, showProj:false };
+
+function getCat() { return CATS[state.category]; }
+function getPhaseKey() { return PHASES[state.phase].key; }
+function getMix() { return state.customMix || getCat().rec[getPhaseKey()]; }
+function fmtFull(n) { return "$" + Math.round(n).toLocaleString(); }
+function fmt(n) { return n >= 1000 ? "$" + (n/1000).toFixed(n >= 10000 ? 0 : 1) + "K" : "$" + Math.round(n); }
+
+function updateMix(channel, value) {
+  const cat = getCat();
+  const current = state.customMix ? {...state.customMix} : {...cat.rec[getPhaseKey()]};
+  const others = ["sp","sb","sd"].filter(k => k !== channel);
+  const remaining = 100 - value;
+  const otherTotal = others.reduce((s,k) => s + current[k], 0);
+  const newMix = {...current, [channel]: value};
+  others.forEach(k => { newMix[k] = otherTotal > 0 ? Math.round((current[k]/otherTotal)*remaining) : Math.round(remaining/others.length); });
+  const sum = newMix.sp + newMix.sb + newMix.sd;
+  if (sum !== 100) newMix[others[0]] += 100 - sum;
+  state.customMix = newMix;
+  render();
+}
+
+function resetMix() { state.customMix = null; render(); }
+function toggleProjections() { state.showProj = !state.showProj; render(); }
+
+function setCategory(cat) { state.category = cat; state.customMix = null; render(); }
+function setPhase(i) { state.phase = i; state.customMix = null; render(); }
+
+function render() {
+  const cat = getCat();
+  const mix = getMix();
+  const budget = state.budget;
+
+  // Budget display
+  document.getElementById("budget-display").textContent = fmtFull(budget);
+
+  // Category buttons
+  const catBtns = document.getElementById("cat-btns");
+  catBtns.innerHTML = Object.entries(CATS).map(([k,v]) =>
+    `<button class="cat-btn ${state.category===k?"active":""}" onclick="setCategory('${k}')">${v.label}</button>`
+  ).join("");
+
+  // Phase buttons
+  const phaseBtns = document.getElementById("phase-btns");
+  phaseBtns.innerHTML = PHASES.map((p,i) => `
+    <button class="phase-btn ${state.phase===i?"active":""}" onclick="setPhase(${i})">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        <span style="color:${state.phase===i?"#C9A84C":"#555"};font-size:16px">${p.icon}</span>
+        <span class="dm" style="font-size:13px;font-weight:600;color:${state.phase===i?"#E8E4DD":"#8A8680"}">${p.label}</span>
+      </div>
+      <div class="dm" style="font-size:11px;color:#8A8680">${p.subtitle}</div>
+    </button>
+  `).join("");
+
+  // Allocation bar
+  document.getElementById("alloc-bar").innerHTML = CHANNELS.map(ch => `
+    <div style="width:${mix[ch.key]}%;background:${ch.grad};transition:width 0.4s ease;display:flex;align-items:center;justify-content:center">
+      <span class="dm" style="font-size:12px;font-weight:700;color:${ch.key==="sp"?"#0C0C0E":"#E8E4DD"}">${mix[ch.key]}%</span>
+    </div>
+  `).join("");
+
+  // Sliders
+  document.getElementById("sliders-area").innerHTML = CHANNELS.map((ch,i) => `
+    <div style="margin-bottom:${i<2?24:0}px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
+        <div><span class="dm" style="font-size:13px;font-weight:600;color:#E8E4DD">${ch.label}</span><span class="bt" style="font-size:11px;margin-left:10px">${ch.desc}</span></div>
+        <div style="display:flex;align-items:baseline;gap:8px">
+          <span class="dm" style="font-size:12px;color:#8A8680">${fmt(budget*mix[ch.key]/100)}</span>
+          <span style="font-family:'Cormorant Garamond';font-size:22px;font-weight:300;color:${ch.color}">${mix[ch.key]}%</span>
+        </div>
+      </div>
+      <div class="slider-track">
+        <div class="slider-fill" style="width:${mix[ch.key]}%;background:linear-gradient(90deg,${ch.color},${ch.color}88)"></div>
+        <input type="range" min="5" max="85" value="${mix[ch.key]}" oninput="updateMix('${ch.key}',Number(this.value))">
+      </div>
+    </div>
+  `).join("");
+
+  // Reset button
+  document.getElementById("reset-btn").style.display = state.customMix ? "inline" : "none";
+
+  // Projections toggle
+  const projToggle = document.getElementById("proj-toggle");
+  projToggle.textContent = state.showProj ? "Showing Projections" : "Show Projections";
+  projToggle.className = state.showProj ? "tog-btn on" : "tog-btn";
+  document.getElementById("projections").className = state.showProj ? "show" : "";
+
+  if (state.showProj) {
+    const spB = budget*(mix.sp/100), sbB = budget*(mix.sb/100), sdB = budget*(mix.sd/100);
+    const spCl = spB/cat.avgCPC, sbCl = sbB/(cat.avgCPC*1.3), sdCl = sdB/(cat.avgCPC*0.9);
+    const totalCl = spCl+sbCl+sdCl;
+    const spCo = spCl*(cat.avgCVR/100), sbCo = sbCl*(cat.avgCVR*0.7/100), sdCo = sdCl*(cat.avgCVR*0.55/100);
+    const totalCo = spCo+sbCo+sdCo;
+    const spR = spB*cat.roas.sp, sbR = sbB*cat.roas.sb, sdR = sdB*cat.roas.sd;
+    const totalR = spR+sbR+sdR;
+    const bROAS = totalR/budget;
+    const bACOS = (budget/totalR)*100;
+    const profit = totalR - budget - (totalCo*cat.avgAOV*0.35);
+
+    document.getElementById("proj-top").innerHTML = [
+      { l:"Projected Revenue", v:fmtFull(totalR), s:`from ${fmtFull(budget)} spend` },
+      { l:"Blended ROAS", v:bROAS.toFixed(1)+"×", s:Math.round(bACOS)+"% ACOS" },
+      { l:"Est. Conversions", v:Math.round(totalCo).toLocaleString(), s:(totalCo/totalCl*100).toFixed(1)+"% blended CVR" },
+      { l:"Est. Ad Profit", v:fmtFull(profit), s:profit>0?"after COGS (35%)":"review budget mix", c:profit>0?"#C9A84C":"#AA4444" }
+    ].map(m => `
+      <div class="card" style="padding:20px">
+        <div class="lbl" style="margin-bottom:10px;font-size:9px">${m.l}</div>
+        <div class="mv" style="font-size:28px;color:${m.c||"#E8E4DD"}">${m.v}</div>
+        <div class="bt" style="font-size:11px;margin-top:6px">${m.s}</div>
+      </div>
+    `).join("");
+
+    const chData = [
+      { l:"Sponsored Products", b:fmtFull(spB), r:fmtFull(spR), roas:cat.roas.sp.toFixed(1), c:"#C9A84C" },
+      { l:"Sponsored Brands", b:fmtFull(sbB), r:fmtFull(sbR), roas:cat.roas.sb.toFixed(1), c:"#8B7332" },
+      { l:"Sponsored Display", b:fmtFull(sdB), r:fmtFull(sdR), roas:cat.roas.sd.toFixed(1), c:"#4A4030" }
+    ];
+    document.getElementById("proj-channels").innerHTML = chData.map(ch => `
+      <div class="card" style="padding:20px;border-left:3px solid ${ch.c}">
+        <div class="dm" style="font-size:12px;font-weight:600;color:#E8E4DD;margin-bottom:12px">${ch.l}</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="bt" style="font-size:11px">Spend</span><span class="dm" style="font-size:12px;color:#E8E4DD">${ch.b}</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span class="bt" style="font-size:11px">Revenue</span><span class="dm" style="font-size:12px;color:#E8E4DD">${ch.r}</span></div>
+        <div style="display:flex;justify-content:space-between"><span class="bt" style="font-size:11px">ROAS</span><span class="dm" style="font-size:12px;color:${ch.c};font-weight:600">${ch.roas}×</span></div>
+      </div>
+    `).join("");
+  }
+
+  // Roadmap
+  const phaseData = PHASES.map((p,i) => {
+    const m = (i===state.phase && state.customMix) ? state.customMix : cat.rec[p.key];
+    const rev = budget * ((m.sp/100)*cat.roas.sp + (m.sb/100)*cat.roas.sb + (m.sd/100)*cat.roas.sd);
+    return { ...p, mix:m, revenue:rev, roas:rev/budget, idx:i };
+  });
+  document.getElementById("roadmap").innerHTML = phaseData.map((p,i) => `
+    <div style="flex:1;position:relative">
+      ${i<2 ? '<div style="position:absolute;right:-12px;top:0;bottom:0;width:1px;background:linear-gradient(180deg,transparent,#C9A84C33,transparent)"></div>' : ''}
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+        <span style="color:${p.idx===state.phase?"#C9A84C":"#555"};font-size:14px">${p.icon}</span>
+        <div>
+          <div class="dm" style="font-size:13px;font-weight:600;color:${p.idx===state.phase?"#C9A84C":"#E8E4DD"}">${p.label}</div>
+          <div class="bt" style="font-size:10px">${p.subtitle}</div>
+        </div>
+      </div>
+      <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:16px">
+        <div style="width:${p.mix.sp}%;background:#C9A84C;transition:width 0.4s"></div>
+        <div style="width:${p.mix.sb}%;background:#8B7332;transition:width 0.4s"></div>
+        <div style="width:${p.mix.sd}%;background:#2A2520;transition:width 0.4s"></div>
+      </div>
+      <div class="dm" style="font-size:11px;color:#8A8680;line-height:1.8">
+        <div>SP ${p.mix.sp}% · SB ${p.mix.sb}% · SD ${p.mix.sd}%</div>
+        <div style="color:#E8E4DD;font-weight:500">→ ${fmtFull(p.revenue)} rev</div>
+        <div>ROAS ${p.roas.toFixed(1)}×</div>
+      </div>
+    </div>
+  `).join("");
+
+  // Category Intel
+  document.getElementById("cat-intel-label").textContent = "Category Intelligence — " + cat.label;
+
+  const benchmarks = [
+    { l:"Avg. CPC", v:"$"+cat.avgCPC.toFixed(2) },
+    { l:"Avg. CVR", v:cat.avgCVR+"%" },
+    { l:"Avg. AOV", v:"$"+cat.avgAOV },
+    { l:"SP ROAS", v:cat.roas.sp+"×" },
+    { l:"SB ROAS", v:cat.roas.sb+"×" },
+    { l:"SD ROAS", v:cat.roas.sd+"×" }
+  ];
+  document.getElementById("benchmarks").innerHTML = `
+    <div class="dm" style="font-size:12px;font-weight:600;color:#E8E4DD;margin-bottom:16px">Category Benchmarks</div>
+    ${benchmarks.map((b,i) => `
+      <div class="bench-row" ${i===benchmarks.length-1?'style="border:none"':''}>
+        <span class="bt" style="font-size:12px">${b.l}</span>
+        <span style="font-family:'Cormorant Garamond';font-size:16px;color:#C9A84C">${b.v}</span>
+      </div>
+    `).join("")}
+  `;
+
+  document.getElementById("competitors").innerHTML = `
+    <div class="dm" style="font-size:12px;font-weight:600;color:#E8E4DD;margin-bottom:12px">Conquest Targets</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">${cat.competitors.map(c => `<span class="competitor-tag">${c}</span>`).join("")}</div>
+  `;
+
+  document.getElementById("insight").innerHTML = `
+    <div class="dm" style="font-size:12px;font-weight:600;color:#C9A84C;margin-bottom:10px">E33 Insider Insight</div>
+    <p class="bt" style="font-size:12px;line-height:1.7">${cat.insight}</p>
+  `;
+}
+
+// Init
+document.getElementById("budget-slider").addEventListener("input", function() {
+  state.budget = Number(this.value);
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
